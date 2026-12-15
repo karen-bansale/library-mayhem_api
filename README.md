@@ -60,7 +60,19 @@ Base URL: `http://localhost:3001/api/v1`
 
 ## What "completed" means in my game
 
-[One or two sentences: when does a player count as having completed a game? For example: "A player completed the game when they answered every question, even if some answers were wrong or timed out."]
+In Library Mayhem, `completed` is `true` when a player's total submitted answers in `answers` matches the total number of questions in the game session's `question_set` (`COUNT(answers)` for that `player_id` equals `COUNT(questions)` for that `set_id`). Otherwise, `completed` is `false`.
+
+## Tables
+
+| Table | Purpose |
+| :--- | :--- |
+| `users` | Accounts for hosts and players (`school_id`, `username`, `password_hash`, `role`, `created_at`) |
+| `question_sets` | Quiz sets created by a host (`host_id`, `title`, `description`, `created_at`) |
+| `questions` | Questions inside a `question_set` (`set_id`, `question_text`, `time_limit_seconds`, `correct_choice_id`, `created_at`) |
+| `choices` | Answer choices per question (`question_id`, `choice_label`, `choice_text`) |
+| `game_sessions` | Game rooms and run states (`session_code`, `host_id`, `set_id`, `status`, `shift_timer_seconds`, `chaos_meter`, `created_at`, `started_at`, `ended_at`) |
+| `players` | Players who joined a session (`session_id`, `user_id`, `nickname`, `score`, `joined_at`, `finished_at`) |
+| `answers` | Submitted answers per player and question (`player_id`, `question_id`, `submitted_choice_id`, `is_correct`, `response_time_sec`, `stars_earned`, `answered_at`) |
 
 ## Tables
 
