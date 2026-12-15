@@ -1,0 +1,21 @@
+$kind: http-request
+name: 03 - The body is broken (POST invalid JSON -> 400 INVALID_JSON)
+url: "{{baseUrl}}/question-sets"
+method: POST
+headers:
+  Content-Type: application/json
+  X-Demo-User: "{{host}}"
+body:
+  type: json
+  content: '{"title": "Broken JSON"'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 400", function () {
+        pm.response.to.have.status(400);
+      });
+      pm.test("code is INVALID_JSON", function () {
+        pm.expect(pm.response.json().error.code).to.eql("INVALID_JSON");
+      });
+    language: text/javascript
+order: 3000

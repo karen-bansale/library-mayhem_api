@@ -1,0 +1,25 @@
+$kind: http-request
+name: 02 - A field is wrong (POST short title & wrong type -> 400 VALIDATION_FAILED)
+url: "{{baseUrl}}/question-sets"
+method: POST
+headers:
+  Content-Type: application/json
+  X-Demo-User: "{{host}}"
+body:
+  type: json
+  content: |-
+    {
+      "title": "a",
+      "is_public": "not-a-boolean"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 400", function () {
+        pm.response.to.have.status(400);
+      });
+      pm.test("code is VALIDATION_FAILED", function () {
+        pm.expect(pm.response.json().error.code).to.eql("VALIDATION_FAILED");
+      });
+    language: text/javascript
+order: 2000

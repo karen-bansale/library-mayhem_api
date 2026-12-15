@@ -1,0 +1,24 @@
+$kind: http-request
+name: 10 - Update (PATCH one field as host -> 200)
+url: "{{baseUrl}}/question-sets/{{setId}}"
+method: PATCH
+headers:
+  Content-Type: application/json
+  X-Demo-User: "{{host}}"
+body:
+  type: json
+  content: |-
+    {
+      "title": "Philippine Literature 101"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 200", function () {
+        pm.response.to.have.status(200);
+      });
+      pm.test("title updated", function () {
+        pm.expect(pm.response.json().title).to.eql("Philippine Literature 101");
+      });
+    language: text/javascript
+order: 10000
