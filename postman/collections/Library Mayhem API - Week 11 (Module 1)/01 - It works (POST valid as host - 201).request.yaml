@@ -1,0 +1,25 @@
+$kind: http-request
+name: 01 - It works (POST valid as host -> 201)
+url: "{{baseUrl}}/question-sets"
+method: POST
+headers:
+  Content-Type: application/json
+  X-Demo-User: "{{host}}"
+body:
+  type: json
+  content: |-
+    {
+      "title": "Philippine Literature"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 201", function () {
+        pm.response.to.have.status(201);
+      });
+      const json = pm.response.json();
+      if (json && json.id !== undefined) {
+        pm.collectionVariables.set("setId", json.id);
+      }
+    language: text/javascript
+order: 1000

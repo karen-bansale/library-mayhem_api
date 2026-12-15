@@ -1,0 +1,17 @@
+$kind: http-request
+name: 06 - List (GET list as host -> 200)
+url: "{{baseUrl}}/question-sets"
+method: GET
+headers:
+  X-Demo-User: "{{host}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 200", function () {
+        pm.response.to.have.status(200);
+      });
+      pm.test("response is an array", function () {
+        pm.expect(Array.isArray(pm.response.json())).to.eql(true);
+      });
+    language: text/javascript
+order: 6000

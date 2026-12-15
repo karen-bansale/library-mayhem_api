@@ -1,0 +1,17 @@
+$kind: http-request
+name: 13 - Delete (DELETE /{{setId}} as host -> 204)
+url: "{{baseUrl}}/question-sets/{{setId}}"
+method: DELETE
+headers:
+  X-Demo-User: "{{host}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 204", function () {
+        pm.response.to.have.status(204);
+      });
+      pm.test("body is empty", function () {
+        pm.expect(pm.response.text()).to.eql("");
+      });
+    language: text/javascript
+order: 13000
