@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/auth/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: '{"school_id":"2026-9903","full_name":"Admin Try","email":"p9903@example.edu","password":"Password123","role":"ADMIN"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('201', () => pm.response.to.have.status(201));
+      pm.expect(pm.response.json().user.role).to.eql('PLAYER');
+    language: text/javascript
+order: 3000

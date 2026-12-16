@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: '{"school_id":"{{adminSchoolId}}","password":"{{adminPassword}}"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("login answers 200", () => pm.response.to.have.status(200));
+      const d = pm.response.json();
+      pm.test("account role is ADMIN", () => pm.expect(d.user.role).to.eql("ADMIN"));
+      pm.collectionVariables.set("adminToken", d.token);
+      pm.collectionVariables.set("adminUserId", String(d.user.user_id));
+    language: text/javascript
+order: 3000

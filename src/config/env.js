@@ -14,6 +14,11 @@ if (missing.length > 0) {
 module.exports = {
   nodeEnv: process.env.NODE_ENV || 'development',
   port: Number(process.env.PORT) || 3001,
+  bcryptRounds: Number(process.env.BCRYPT_ROUNDS) || 10,
+  jwt: {
+    secret: process.env.JWT_SECRET,
+    expiresIn: process.env.JWT_EXPIRES_IN || '1h',
+  },
   hubApiKey: process.env.HUB_API_KEY,
   db: {
     host: process.env.DB_HOST,

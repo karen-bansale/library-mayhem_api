@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{baseUrl}}/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: '{"school_id":"9999-UNKNOWN","password":"WrongPass999"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('401', () => pm.response.to.have.status(401));
+      const prev = pm.collectionVariables.get("failedLoginBody");
+      if (prev) pm.expect(pm.response.text()).to.eql(prev);
+    language: text/javascript
+order: 6000

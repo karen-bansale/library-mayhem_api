@@ -1,0 +1,39 @@
+$kind: collection
+description: ""
+variables:
+  - key: baseUrl
+    value: http://localhost:3001/api/v1
+    disabled: false
+  - key: demoPassword
+    value: Aklat-Demo-2026
+    disabled: false
+  - key: playerSchoolId
+    value: 2099-00002
+    disabled: false
+  - key: hostSchoolId
+    value: 2099-00001
+    disabled: false
+  - key: adminSchoolId
+    value: 2099-00000
+    disabled: false
+  - key: playerToken
+    secret: true
+    disabled: false
+  - key: hostToken
+    value: ""
+    disabled: false
+  - key: adminToken
+    secret: true
+    disabled: false
+  - key: targetUserId
+    value: ""
+    disabled: false
+  - key: adminUserId
+    value: ""
+    disabled: false
+  - key: failedLoginBody
+    value: ""
+    disabled: false
+  - key: adminPassword
+    value: Aklat-Demo-2026
+    disabled: false

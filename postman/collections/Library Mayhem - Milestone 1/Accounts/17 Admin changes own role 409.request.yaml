@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{baseUrl}}/users/{{adminUserId}}/role"
+method: PATCH
+headers:
+  Authorization: Bearer {{adminToken}}
+  Content-Type: application/json
+body:
+  type: text
+  content: '{"role":"PLAYER"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 409", () => pm.response.to.have.status(409));
+      pm.expect(pm.response.json().error.code).to.eql("SELF_ROLE_CHANGE");
+    language: text/javascript
+order: 14000
