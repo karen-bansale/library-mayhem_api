@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/sessions"
+method: POST
+headers:
+  X-Demo-User: "{{player1User}}"
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "question_set_id": {{questionSetId}}
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test('Status is 403', () => pm.response.to.have.status(403));
+    language: text/javascript
+order: 2000
