@@ -1,7 +1,8 @@
 const { randomInt } = require('node:crypto');
 const sessionRepository = require('../repositories/session.repository');
 const questionSetRepository = require('../repositories/question-set.repository');
-const { notFound, forbidden, conflict } = require('../errors/app-error');
+const questionRepository = require('../repositories/question.repository');
+const { notFound, forbidden, conflict, badRequest } = require('../errors/app-error');
 const { constraintOf } = require('../errors/db-errors');
 
 function randomCode() {
@@ -41,7 +42,7 @@ async function create(questionSetId, user) {
   throw new Error('Could not find a free session code after 5 attempts.');
 }
 
-async function changeStatus(code, status, user) {
+async function changeStatus(code, status, user, requestedPosition) {
   const session = await findOrFail(code);
   if (session.host_id !== user.user_id && user.role !== 'ADMIN') {
     throw forbidden('This session belongs to another host.');
@@ -53,7 +54,41 @@ async function changeStatus(code, status, user) {
 
   const now = new Date();
   const changes = { status };
-  if (status === 'RUNNING') changes.started_at = now;
+
+  if (requestedPosition !== undefined && status !== 'RUNNING') {
+    throw badRequest('VALIDATION_FAILED', 'current_position can only be sent while status is RUNNING.');
+  }
+
+  if (status === 'RUNNING' && session.status === 'LOBBY') {
+    if (requestedPosition !== undefined && requestedPosition !== 1) {
+      throw conflict('NOT_NEXT_QUESTION', 'A running session must start at question 1.');
+    }
+
+    const questionCount = await questionRepository.countBySetId(session.set_id);
+    if (questionCount === 0) {
+      throw conflict('NO_QUESTIONS', 'This question set has no questions to run.');
+    }
+
+    changes.started_at = now;
+    changes.current_position = 1;
+    changes.question_started_at = now;
+  } else if (status === 'RUNNING' && requestedPosition !== undefined) {
+    if (session.status !== 'RUNNING' || !Number.isInteger(session.current_position)) {
+      throw conflict('SESSION_NOT_RUNNING', 'Start the session before advancing its questions.');
+    }
+
+    const questionCount = await questionRepository.countBySetId(session.set_id);
+    if (session.current_position >= questionCount) {
+      throw conflict('NO_MORE_QUESTIONS', 'There are no more questions in this set.');
+    }
+    if (requestedPosition !== session.current_position + 1) {
+      throw conflict('NOT_NEXT_QUESTION', `The next question position is ${session.current_position + 1}.`);
+    }
+
+    changes.current_position = requestedPosition;
+    changes.question_started_at = now;
+  }
+
   if (status === 'CLOSED') changes.ended_at = now;
   return sessionRepository.update(session, changes);
 }

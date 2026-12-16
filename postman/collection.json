@@ -1,7 +1,8 @@
 {
   "info": {
     "name": "Library Mayhem - Milestone 1",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Auth, Accounts, RBAC, and a complete two-question game flow. Configure hubKey with HUB_API_KEY before running results."
   },
   "variable": [
     {
@@ -63,6 +64,38 @@
       "key": "adminPassword",
       "value": "Aklat-Demo-2026",
       "type": "string"
+    },
+    {
+      "key": "player1SchoolId",
+      "value": "2099-00002"
+    },
+    {
+      "key": "player2SchoolId",
+      "value": "2099-00003"
+    },
+    {
+      "key": "questionSetId",
+      "value": "1"
+    },
+    {
+      "key": "player2Token",
+      "value": ""
+    },
+    {
+      "key": "hubKey",
+      "value": "your-hub-key"
+    },
+    {
+      "key": "sessionCode",
+      "value": ""
+    },
+    {
+      "key": "questionId",
+      "value": ""
+    },
+    {
+      "key": "choiceId",
+      "value": ""
     }
   ],
   "item": [
@@ -78,7 +111,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"login answers 200\", () => pm.response.to.have.status(200));",
-                  "const d = pm.response.json();",
+                  "var d = pm.response.json();",
                   "pm.test(\"account role is PLAYER\", () => pm.expect(d.user.role).to.eql(\"PLAYER\"));",
                   "pm.collectionVariables.set(\"playerToken\", d.token);"
                 ]
@@ -109,7 +142,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"login answers 200\", () => pm.response.to.have.status(200));",
-                  "const d = pm.response.json();",
+                  "var d = pm.response.json();",
                   "pm.test(\"account role is HOST\", () => pm.expect(d.user.role).to.eql(\"HOST\"));",
                   "pm.collectionVariables.set(\"hostToken\", d.token);"
                 ]
@@ -140,7 +173,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"login answers 200\", () => pm.response.to.have.status(200));",
-                  "const d = pm.response.json();",
+                  "var d = pm.response.json();",
                   "pm.test(\"account role is ADMIN\", () => pm.expect(d.user.role).to.eql(\"ADMIN\"));",
                   "pm.collectionVariables.set(\"adminToken\", d.token);",
                   "pm.collectionVariables.set(\"adminUserId\", String(d.user.user_id));"
@@ -177,7 +210,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('201', () => pm.response.to.have.status(201));",
-                  "const d = pm.response.json();",
+                  "var d = pm.response.json();",
                   "pm.expect(d.user.role).to.eql('PLAYER');",
                   "if (d.user && d.user.user_id) pm.collectionVariables.set(\"targetUserId\", String(d.user.user_id));"
                 ]
@@ -322,7 +355,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('401', () => pm.response.to.have.status(401));",
-                  "const prev = pm.collectionVariables.get(\"failedLoginBody\");",
+                  "var prev = pm.collectionVariables.get(\"failedLoginBody\");",
                   "if (prev) pm.expect(pm.response.text()).to.eql(prev);"
                 ]
               }
@@ -781,7 +814,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.sendRequest({ url: pm.collectionVariables.get('baseUrl') + '/auth/login', method: 'POST', header: { 'Content-Type': 'application/json' }, body: { mode: 'raw', raw: JSON.stringify({ school_id: pm.collectionVariables.get('adminSchoolId'), password: pm.collectionVariables.get('adminPassword') }) } }, (err, response) => { if (err) throw err; const data = response.json(); if (response.code !== 200 || data.user.role !== 'ADMIN') throw new Error('Admin login failed; run the Log in folder and check demo credentials.'); pm.collectionVariables.set('adminToken', data.token); pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + data.token }); });"
+                  "pm.sendRequest({ url: pm.collectionVariables.get('baseUrl') + '/auth/login', method: 'POST', header: { 'Content-Type': 'application/json' }, body: { mode: 'raw', raw: JSON.stringify({ school_id: pm.collectionVariables.get('adminSchoolId'), password: pm.collectionVariables.get('adminPassword') }) } }, (err, response) => { if (err) throw err; var data = response.json(); if (response.code !== 200 || data.user.role !== 'ADMIN') throw new Error('Admin login failed; run the Log in folder and check demo credentials.'); pm.collectionVariables.set('adminToken', data.token); pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + data.token }); });"
                 ]
               }
             },
@@ -973,19 +1006,1012 @@
     {
       "name": "Additional auth cases (13)",
       "item": [
-        {"name":"33 Register missing school ID 400","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"full_name\":\"No School ID\",\"email\":\"extra33@example.edu\",\"password\":\"Password123\"}"},"url":"{{baseUrl}}/auth/register"},"event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('400', () => pm.response.to.have.status(400));"]}}]},
-        {"name":"34 Register invalid email 400","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"school_id\":\"2026-9934\",\"full_name\":\"Bad Email\",\"email\":\"not-an-email\",\"password\":\"Password123\"}"},"url":"{{baseUrl}}/auth/register"},"event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('400', () => pm.response.to.have.status(400));"]}}]},
-        {"name":"35 Register empty name 400","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"school_id\":\"2026-9935\",\"full_name\":\"\",\"email\":\"extra35@example.edu\",\"password\":\"Password123\"}"},"url":"{{baseUrl}}/auth/register"},"event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('400', () => pm.response.to.have.status(400));"]}}]},
-        {"name":"36 Register missing email 400","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"school_id\":\"2026-9936\",\"full_name\":\"No Email\",\"password\":\"Password123\"}"},"url":"{{baseUrl}}/auth/register"},"event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('400', () => pm.response.to.have.status(400));"]}}]},
-        {"name":"37 Register missing full name 400","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"school_id\":\"2026-9937\",\"email\":\"extra37@example.edu\",\"password\":\"Password123\"}"},"url":"{{baseUrl}}/auth/register"},"event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('400', () => pm.response.to.have.status(400));"]}}]},
-        {"name":"38 Duplicate email 409","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"school_id\":\"2026-9938\",\"full_name\":\"Duplicate Email\",\"email\":\"p9901@example.edu\",\"password\":\"Password123\"}"},"url":"{{baseUrl}}/auth/register"},"event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('409', () => pm.response.to.have.status(409));","pm.expect(pm.response.json().error.code).to.eql('AUTH_EMAIL_TAKEN');"]}}]},
-        {"name":"39 Login empty school ID 400","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"school_id\":\"\",\"password\":\"Password123\"}"},"url":"{{baseUrl}}/auth/login"},"event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('400', () => pm.response.to.have.status(400));"]}}]},
-        {"name":"40 Login non-text password 400","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"school_id\":\"{{playerSchoolId}}\",\"password\":12345}"},"url":"{{baseUrl}}/auth/login"},"event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('400', () => pm.response.to.have.status(400));"]}}]},
-        {"name":"41 Me malformed token 401","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer malformed-token"}],"url":"{{baseUrl}}/auth/me"},"event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('401', () => pm.response.to.have.status(401));","pm.expect(pm.response.json().error.code).to.eql('INVALID_TOKEN');"]}}]},
-        {"name":"42 Admin role missing 400","request":{"method":"PATCH","header":[{"key":"Authorization","value":"Bearer {{adminToken}}"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{}"},"url":"{{baseUrl}}/users/{{targetUserId}}/role"},"event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('400', () => pm.response.to.have.status(400));"]}}]},
-        {"name":"43 Admin role invalid user ID 400","request":{"method":"PATCH","header":[{"key":"Authorization","value":"Bearer {{adminToken}}"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"role\":\"HOST\"}"},"url":"{{baseUrl}}/users/not-a-number/role"},"event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('400', () => pm.response.to.have.status(400));"]}}]},
-        {"name":"44 Admin role unknown user 404","request":{"method":"PATCH","header":[{"key":"Authorization","value":"Bearer {{adminToken}}"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"role\":\"HOST\"}"},"url":"{{baseUrl}}/users/999999/role"},"event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('404', () => pm.response.to.have.status(404));","pm.expect(pm.response.json().error.code).to.eql('USER_NOT_FOUND');"]}}]},
-        {"name":"45 Register invalid school ID format 400","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"school_id\":\"bad/id\",\"full_name\":\"Bad School ID\",\"email\":\"extra45@example.edu\",\"password\":\"Password123\"}"},"url":"{{baseUrl}}/auth/register"},"event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('400', () => pm.response.to.have.status(400));"]}}]}
+        {
+          "name": "33 Register missing school ID 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"full_name\":\"No School ID\",\"email\":\"extra33@example.edu\",\"password\":\"Password123\"}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "34 Register invalid email 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"2026-9934\",\"full_name\":\"Bad Email\",\"email\":\"not-an-email\",\"password\":\"Password123\"}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "35 Register empty name 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"2026-9935\",\"full_name\":\"\",\"email\":\"extra35@example.edu\",\"password\":\"Password123\"}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "36 Register missing email 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"2026-9936\",\"full_name\":\"No Email\",\"password\":\"Password123\"}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "37 Register missing full name 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"2026-9937\",\"email\":\"extra37@example.edu\",\"password\":\"Password123\"}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "38 Duplicate email 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"2026-9938\",\"full_name\":\"Duplicate Email\",\"email\":\"p9901@example.edu\",\"password\":\"Password123\"}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409', () => pm.response.to.have.status(409));",
+                  "pm.expect(pm.response.json().error.code).to.eql('AUTH_EMAIL_TAKEN');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "39 Login empty school ID 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"\",\"password\":\"Password123\"}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "40 Login non-text password 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"{{playerSchoolId}}\",\"password\":12345}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "41 Me malformed token 401",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer malformed-token"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401', () => pm.response.to.have.status(401));",
+                  "pm.expect(pm.response.json().error.code).to.eql('INVALID_TOKEN');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "42 Admin role missing 400",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": "{{baseUrl}}/users/{{targetUserId}}/role"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "43 Admin role invalid user ID 400",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"role\":\"HOST\"}"
+            },
+            "url": "{{baseUrl}}/users/not-a-number/role"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "44 Admin role unknown user 404",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"role\":\"HOST\"}"
+            },
+            "url": "{{baseUrl}}/users/999999/role"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404', () => pm.response.to.have.status(404));",
+                  "pm.expect(pm.response.json().error.code).to.eql('USER_NOT_FOUND');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "45 Register invalid school ID format 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"bad/id\",\"full_name\":\"Bad School ID\",\"email\":\"extra45@example.edu\",\"password\":\"Password123\"}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Play a whole game (run in order)",
+      "item": [
+        {
+          "name": "01 Log in HOST",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"{{hostSchoolId}}\",\"password\":\"{{demoPassword}}\"}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login returns 200', () => pm.response.to.have.status(200));",
+                  "var data = pm.response.json();",
+                  "pm.expect(data.user.role).to.eql('HOST');",
+                  "pm.collectionVariables.set('hostToken', data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 Log in Player 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"{{player1SchoolId}}\",\"password\":\"{{demoPassword}}\"}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login returns 200', () => pm.response.to.have.status(200));",
+                  "var data = pm.response.json();",
+                  "pm.expect(data.user.role).to.eql('PLAYER');",
+                  "pm.collectionVariables.set('playerToken', data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 Log in Player 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"{{player2SchoolId}}\",\"password\":\"{{demoPassword}}\"}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login returns 200', () => pm.response.to.have.status(200));",
+                  "var data = pm.response.json();",
+                  "pm.expect(data.user.role).to.eql('PLAYER');",
+                  "pm.collectionVariables.set('player2Token', data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 Host creates session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"question_set_id\":{{questionSetId}}}"
+            },
+            "url": "{{baseUrl}}/sessions"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Session created with 201', () => pm.response.to.have.status(201));",
+                  "var data = pm.response.json();",
+                  "pm.expect(data.status).to.eql('LOBBY');",
+                  "pm.expect(data.code).to.match(/^[0-9]{6}$/);",
+                  "pm.collectionVariables.set('sessionCode', String(data.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 Player 1 joins",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nickname\":\"RunnerOne\"}"
+            },
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/players"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Player 1 joins with 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 Player 2 joins",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{player2Token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nickname\":\"RunnerTwo\"}"
+            },
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/players"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Player 2 joins with 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 Host starts game at question 1",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"RUNNING\"}"
+            },
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Game starts with 200', () => pm.response.to.have.status(200));",
+                  "var data = pm.response.json();",
+                  "pm.expect(data.status).to.eql('RUNNING');",
+                  "pm.expect(data.current_position).to.eql(1);",
+                  "pm.expect(data.question_started_at).to.be.a('string');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08 Get question 1 (never exposes correctness)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/question"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Current question returns 200', () => pm.response.to.have.status(200));",
+                  "var data = pm.response.json();",
+                  "pm.expect(data.question.position).to.eql(1);",
+                  "pm.expect(pm.response.text()).to.not.include('is_correct');",
+                  "pm.expect(data.question).not.to.have.property('correct_choice_id');",
+                  "pm.expect(data.choices.length).to.be.above(0);",
+                  "pm.collectionVariables.set('questionId', String(data.question.question_id));",
+                  "pm.collectionVariables.set('choiceId', String(data.choices[0].choice_id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09 Player 1 answers question 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"question_id\":{{questionId}},\"choice_id\":{{choiceId}}}"
+            },
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/answers"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Answer is recorded with 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10 Player 2 answers question 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{player2Token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"question_id\":{{questionId}},\"choice_id\":{{choiceId}}}"
+            },
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/answers"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Answer is recorded with 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11 Duplicate answer is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"question_id\":{{questionId}},\"choice_id\":{{choiceId}}}"
+            },
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/answers"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Duplicate answer returns 409', () => pm.response.to.have.status(409));",
+                  "pm.expect(pm.response.json().error.code).to.eql('ANSWER_ALREADY_SUBMITTED');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12 Skipping a question is rejected",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"RUNNING\",\"current_position\":3}"
+            },
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Skipping returns 409', () => pm.response.to.have.status(409));",
+                  "pm.expect(pm.response.json().error.code).to.eql('NOT_NEXT_QUESTION');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "13 Host advances to question 2",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"RUNNING\",\"current_position\":2}"
+            },
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Advance returns 200', () => pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().current_position).to.eql(2);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "14 Get question 2 (never exposes correctness)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/question"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Current question returns 200', () => pm.response.to.have.status(200));",
+                  "var data = pm.response.json();",
+                  "pm.expect(data.question.position).to.eql(2);",
+                  "pm.expect(pm.response.text()).to.not.include('is_correct');",
+                  "pm.expect(data.question).not.to.have.property('correct_choice_id');",
+                  "pm.expect(data.choices.length).to.be.above(0);",
+                  "pm.collectionVariables.set('questionId', String(data.question.question_id));",
+                  "pm.collectionVariables.set('choiceId', String(data.choices[0].choice_id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "15 Player 1 answers question 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"question_id\":{{questionId}},\"choice_id\":{{choiceId}}}"
+            },
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/answers"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Answer is recorded with 201', () => pm.response.to.have.status(201));",
+                  "pm.expect(pm.response.json().completed).to.eql(true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "16 Player 2 answers question 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{player2Token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"question_id\":{{questionId}},\"choice_id\":{{choiceId}}}"
+            },
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/answers"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Answer is recorded with 201', () => pm.response.to.have.status(201));",
+                  "pm.expect(pm.response.json().completed).to.eql(true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "17 Advancing beyond last question is rejected",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"RUNNING\",\"current_position\":3}"
+            },
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Past the last question returns 409', () => pm.response.to.have.status(409));",
+                  "pm.expect(pm.response.json().error.code).to.eql('NO_MORE_QUESTIONS');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "18 Host closes game",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"CLOSED\"}"
+            },
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Game closes with 200', () => pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().status).to.eql('CLOSED');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "19 Get leaderboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/sessions/{{sessionCode}}/leaderboard?limit=10"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Leaderboard returns 200', () => pm.response.to.have.status(200));",
+                  "var data = pm.response.json();",
+                  "pm.expect(data.leaderboard.length).to.eql(2);",
+                  "pm.expect(data.leaderboard.every((player) => player.completed)).to.eql(true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "20 Get results from Hub",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Hub-Key",
+                "value": "{{hubKey}}"
+              }
+            ],
+            "url": "{{baseUrl}}/results"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Results returns 200', () => pm.response.to.have.status(200));",
+                  "var data = pm.response.json();",
+                  "pm.expect(data.game).to.eql('library-mayhem');",
+                  "pm.expect(data.generated_at).to.be.a('string');",
+                  "pm.expect(data.results.some((game) => game.session_code === pm.collectionVariables.get('sessionCode'))).to.eql(true);"
+                ]
+              }
+            }
+          ]
+        }
       ]
     }
   ],

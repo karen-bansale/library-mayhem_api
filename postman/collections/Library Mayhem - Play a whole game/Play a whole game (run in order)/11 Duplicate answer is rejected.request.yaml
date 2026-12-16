@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{baseUrl}}/sessions/{{sessionCode}}/answers"
+method: POST
+headers:
+  Authorization: Bearer {{playerToken}}
+  Content-Type: application/json
+body:
+  type: text
+  content: '{"question_id":{{questionId}},"choice_id":{{choiceId}}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Duplicate answer returns 409', () => pm.response.to.have.status(409));
+      pm.expect(pm.response.json().error.code).to.eql('ANSWER_ALREADY_SUBMITTED');
+    language: text/javascript
+order: 11000

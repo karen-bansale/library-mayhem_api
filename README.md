@@ -1,5 +1,4 @@
 # Library Mayhem API
-
 Backend API for **library mayhem**, a tournament game for the SorSU Bulan Campus library.
 CS 313 Software Engineering 1, A.Y. 2026-2027.
 
@@ -88,6 +87,14 @@ In Library Mayhem, `completed` is `true` when a player's total submitted answers
 | `game_sessions` | Game rooms and run states (`session_code`, `host_id`, `set_id`, `status`, `shift_timer_seconds`, `chaos_meter`, `created_at`, `started_at`, `ended_at`) |
 | `players` | Players who joined a session (`session_id`, `user_id`, `nickname`, `score`, `joined_at`, `finished_at`) |
 | `answers` | Submitted answers per player and question (`player_id`, `question_id`, `submitted_choice_id`, `is_correct`, `response_time_sec`, `stars_earned`, `answered_at`) |
+
+## Session gameplay rules
+
+- Changing a session to `RUNNING` starts question position 1 and sets `question_started_at`.
+- A host advances one question at a time with `PATCH /sessions/:code` and `{ "status": "RUNNING", "current_position": 2 }`. Skipping a position returns `409 NOT_NEXT_QUESTION`; advancing past the final question returns `409 NO_MORE_QUESTIONS`.
+- `GET /sessions/:code/question` returns the current question and choices without correctness fields.
+- A player is completed after submitting an answer for every question in the set. The API stores that moment in `players.finished_at`; leaderboard and `/results` use this marker.
+- Correct answers score 5 points in the first third of the time limit, 3 in the second third, and 1 in the final third. Incorrect or late answers score 0.
 
 ## Tables
 

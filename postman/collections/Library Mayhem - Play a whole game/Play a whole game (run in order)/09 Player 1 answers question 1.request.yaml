@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/sessions/{{sessionCode}}/answers"
+method: POST
+headers:
+  Authorization: Bearer {{playerToken}}
+  Content-Type: application/json
+body:
+  type: text
+  content: '{"question_id":{{questionId}},"choice_id":{{choiceId}}}'
+scripts:
+  - type: afterResponse
+    code: pm.test('Answer is recorded with 201', () => pm.response.to.have.status(201));
+    language: text/javascript
+order: 9000

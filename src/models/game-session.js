@@ -7,6 +7,8 @@ module.exports = (sequelize, DataTypes) =>
       host_id: { type: DataTypes.INTEGER, allowNull: false },
       set_id: { type: DataTypes.INTEGER, allowNull: false },
       status: { type: DataTypes.STRING(10), allowNull: false, defaultValue: 'LOBBY' },
+      current_position: { type: DataTypes.INTEGER, allowNull: true },
+      question_started_at: { type: DataTypes.DATE, allowNull: true },
       shift_timer_seconds: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 300 },
       chaos_meter: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
       created_at: { type: DataTypes.DATE, allowNull: false },

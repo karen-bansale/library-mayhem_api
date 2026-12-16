@@ -1,0 +1,16 @@
+$kind: collection
+description: Run requests in order. Uses the seeded question set 1, which has two questions. Set hubKey to HUB_API_KEY from your local .env before the final Results request.
+variables:
+  baseUrl: http://localhost:3001/api/v1
+  demoPassword: Aklat-Demo-2026
+  hostSchoolId: 2099-00001
+  player1SchoolId: 2099-00002
+  player2SchoolId: 2099-00003
+  questionSetId: "1"
+  hostToken: ""
+  playerToken: ""
+  player2Token: ""
+  hubKey: your-hub-key
+  sessionCode: ""
+  questionId: ""
+  choiceId: ""
