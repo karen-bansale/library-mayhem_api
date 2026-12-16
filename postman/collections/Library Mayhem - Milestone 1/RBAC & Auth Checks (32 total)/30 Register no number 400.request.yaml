@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/auth/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: '{"school_id":"2026-9905","full_name":"No Num","email":"p9905@example.edu","password":"OnlyLetters"}'
+scripts:
+  - type: afterResponse
+    code: pm.test("status is 400", () => pm.response.to.have.status(400));
+    language: text/javascript
+order: 13000

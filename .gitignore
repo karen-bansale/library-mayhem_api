@@ -4,6 +4,10 @@ node_modules/
 # secrets - never commit real passwords
 .env
 
+coverage/
+uploads/*/*
+!uploads/*/.gitkeep
+
 # editor and OS noise
 .vscode/
 .DS_Store

@@ -48,6 +48,17 @@ npm run dev
 | DB_PASSWORD | (your own) | Database password. Never commit this. |
 | HUB_API_KEY | dev-hub-key | Key the Library Game Hub sends to read results. The library gives the real one at deployment. |
 
+## Demo accounts
+
+Demo password for seeded accounts: `Aklat-Demo-2026`.
+
+| School ID | Username | Role |
+|---|---|---|
+| `2099-00001` | `host_alex` | HOST |
+| `2099-00002` | `player_sam` | PLAYER |
+| `2099-00003` | `player_jamie` | PLAYER |
+| `2099-00000` | `demo_admin` | ADMIN |
+
 ## Endpoints (Hub Contract v1.2)
 
 Base URL: `http://localhost:3001/api/v1`
@@ -57,7 +68,7 @@ Base URL: `http://localhost:3001/api/v1`
 | GET | /health | Is the API up and can it reach the database? | 200 (503 when the database is down) |
 | GET | /game-info | Slug, name, group, developer, description, player limits, version | 200 |
 | GET | /results | Finished games, every player, and the top 3. Needs the `X-Hub-Key` header. Optional `?since=` | 200 (401 without the key) |
-| POST | /api/v1/sessions | Host starts a new game session in LOBBY status with a 6-digit code. Requires host role (X-Demo-User). | 201 (403 if player, 400 if invalid payload) |
+| POST | /api/v1/sessions | Host starts a new game session in LOBBY status with a 6-digit code. Requires a host JWT bearer token. | 201 (403 if player, 400 if invalid payload) |
 | GET | /api/v1/sessions/:code | Read details and current status (LOBBY, RUNNING, CLOSED) of a session by 6-digit code. | 200 (400 if not 6 digits, 404 if not found) |
  | PATCH | /api/v1/sessions/:code | Host updates session status (LOBBY -> RUNNING -> CLOSED). Requires host role. | 200 (403 if player, 409 if invalid transition) |
 | POST | /api/v1/sessions/:code/players | Player joins a LOBBY session (2–24 char nickname) or rejoins with existing player ID (rejoined: true). | 201 on new join, 200 on rejoin (400 short/invalid nick, 409 taken nick or joined late) | 
