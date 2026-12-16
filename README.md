@@ -45,6 +45,8 @@ npm run dev
 | DB_NAME | your_game_slug | Database name: your game slug, with underscores |
 | DB_USER | postgres | Database user |
 | DB_PASSWORD | (your own) | Database password. Never commit this. |
+| DATABASE_URL | (optional) | PostgreSQL connection URL. When set, DB_HOST, DB_PORT, DB_NAME, DB_USER and DB_PASSWORD are not required. |
+| DB_SSL | false | Set to `true` to use PostgreSQL SSL. |
 | HUB_API_KEY | dev-hub-key | Key the Library Game Hub sends to read results. The library gives the real one at deployment. |
 
 ## Demo accounts

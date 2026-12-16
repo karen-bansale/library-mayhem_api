@@ -2,14 +2,23 @@
 // Values come from .env - nothing secret is written in this file.
 const env = require('./env');
 
+const connection = env.db.url
+  ? { use_env_variable: 'DATABASE_URL' }
+  : {
+      username: env.db.user,
+      password: env.db.password,
+      database: env.db.name,
+      host: env.db.host,
+      port: env.db.port,
+    };
+
 const settings = {
-  username: env.db.user,
-  password: env.db.password,
-  database: env.db.name,
-  host: env.db.host,
-  port: env.db.port,
+  ...connection,
   dialect: 'postgres',
   logging: false,
+  ...(env.db.ssl
+    ? { dialectOptions: { ssl: { require: true, rejectUnauthorized: false } } }
+    : {}),
   // Track seeders in a table, the same way migrations are tracked,
   // so running "db:seed:all" twice does not insert the data twice.
   seederStorage: 'sequelize',
