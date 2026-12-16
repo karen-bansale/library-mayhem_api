@@ -1,7 +1,7 @@
 const { randomInt } = require('node:crypto');
 const sessionRepository = require('../repositories/session.repository');
 const questionSetRepository = require('../repositories/question-set.repository');
-const { notFound, forbidden } = require('../errors/app-error');
+const { notFound, forbidden, conflict } = require('../errors/app-error');
 const { constraintOf } = require('../errors/db-errors');
 
 function randomCode() {
@@ -45,6 +45,10 @@ async function changeStatus(code, status, user) {
   const session = await findOrFail(code);
   if (session.host_id !== user.user_id && user.role !== 'ADMIN') {
     throw forbidden('This session belongs to another host.');
+  }
+
+  if (session.status === 'CLOSED') {
+    throw conflict('SESSION_CLOSED', 'A closed session cannot change status.');
   }
 
   const now = new Date();

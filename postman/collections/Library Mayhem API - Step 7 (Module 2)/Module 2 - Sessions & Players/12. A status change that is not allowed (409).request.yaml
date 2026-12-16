@@ -1,0 +1,38 @@
+$kind: http-request
+url: "{{baseUrl}}/sessions/{{code}}"
+method: PATCH
+headers:
+  X-Demo-User: "{{hostUser}}"
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "status": "CLOSED"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('First PATCH closes game with 200', () => {
+        pm.response.to.have.status(200);
+        pm.expect(pm.response.json().status).to.eql('CLOSED');
+      });
+      pm.sendRequest({
+        url: pm.collectionVariables.get('baseUrl') + '/sessions/' + pm.collectionVariables.get('code'),
+        method: 'PATCH',
+        header: {
+          'X-Demo-User': pm.collectionVariables.get('hostUser'),
+          'Content-Type': 'application/json'
+        },
+        body: {
+          mode: 'raw',
+          raw: JSON.stringify({ status: 'RUNNING' })
+        }
+      }, (err, res) => {
+        pm.test('Reopening CLOSED game returns 409', () => {
+          pm.expect(err).to.be.null;
+          pm.expect(res.code).to.eql(409);
+        });
+      });
+    language: text/javascript
+order: 12000

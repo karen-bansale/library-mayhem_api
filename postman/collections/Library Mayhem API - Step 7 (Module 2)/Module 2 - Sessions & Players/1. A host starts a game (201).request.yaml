@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/sessions"
+method: POST
+headers:
+  X-Demo-User: "{{hostUser}}"
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "question_set_id": {{questionSetId}}
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 201', () => pm.response.to.have.status(201));
+      const data = pm.response.json();
+      pm.test('LOBBY status and 6-digit code', () => {
+        pm.expect(data.status).to.eql('LOBBY');
+        pm.expect(String(data.code)).to.match(/^[1-9][0-9]{5}$/);
+      });
+      pm.collectionVariables.set("code", pm.response.json().code);
+    language: text/javascript
+order: 1000

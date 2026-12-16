@@ -8,6 +8,11 @@ async function join(code, nickname, user) {
   const session = await sessionService.findOrFail(code);
 
   const seat = await playerRepository.findSeat(session.session_id, user.user_id);
+  const nicknameOwner = await playerRepository.findBySessionAndNickname(session.session_id, nickname);
+  if (nicknameOwner && (!seat || nicknameOwner.player_id !== seat.player_id)) {
+    throw conflict('NICKNAME_TAKEN', 'That nickname is already used in this game.');
+  }
+
   if (seat) {
     await playerRepository.markSeen(seat);
     return { session, player: seat, created: false };
@@ -34,7 +39,11 @@ async function join(code, nickname, user) {
     });
     return { session, player, created: true };
   } catch (error) {
-    if (constraintOf(error) === 'players_session_id_user_id_unique') {
+    const constraint = constraintOf(error);
+    if (constraint === 'uq_player_nickname') {
+      throw conflict('NICKNAME_TAKEN', 'That nickname is already used in this game.');
+    }
+    if (constraint === 'players_session_id_user_id_unique') {
       const existing = await playerRepository.findSeat(session.session_id, user.user_id);
       return { session, player: existing, created: false };
     }
