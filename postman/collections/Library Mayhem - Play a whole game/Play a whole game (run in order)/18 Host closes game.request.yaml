@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{baseUrl}}/sessions/{{sessionCode}}"
+method: PATCH
+headers:
+  Authorization: Bearer {{hostToken}}
+  Content-Type: application/json
+body:
+  type: text
+  content: '{"status":"CLOSED"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Game closes with 200', () => pm.response.to.have.status(200));
+      pm.expect(pm.response.json().status).to.eql('CLOSED');
+    language: text/javascript
+order: 18000

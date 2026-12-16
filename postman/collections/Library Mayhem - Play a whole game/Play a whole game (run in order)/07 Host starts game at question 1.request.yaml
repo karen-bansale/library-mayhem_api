@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/sessions/{{sessionCode}}"
+method: PATCH
+headers:
+  Authorization: Bearer {{hostToken}}
+  Content-Type: application/json
+body:
+  type: text
+  content: '{"status":"RUNNING"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Game starts with 200', () => pm.response.to.have.status(200));
+      const data = pm.response.json();
+      pm.expect(data.status).to.eql('RUNNING');
+      pm.expect(data.current_position).to.eql(1);
+      pm.expect(data.question_started_at).to.be.a('string');
+    language: text/javascript
+order: 7000

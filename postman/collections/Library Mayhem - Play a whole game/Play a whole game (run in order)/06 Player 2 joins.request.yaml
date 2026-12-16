@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/sessions/{{sessionCode}}/players"
+method: POST
+headers:
+  Authorization: Bearer {{player2Token}}
+  Content-Type: application/json
+body:
+  type: text
+  content: '{"nickname":"RunnerTwo"}'
+scripts:
+  - type: afterResponse
+    code: pm.test('Player 2 joins with 201', () => pm.response.to.have.status(201));
+    language: text/javascript
+order: 6000

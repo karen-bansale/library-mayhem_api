@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{baseUrl}}/sessions/{{sessionCode}}"
+method: PATCH
+headers:
+  Authorization: Bearer {{hostToken}}
+  Content-Type: application/json
+body:
+  type: text
+  content: '{"status":"RUNNING","current_position":3}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Past the last question returns 409', () => pm.response.to.have.status(409));
+      pm.expect(pm.response.json().error.code).to.eql('NO_MORE_QUESTIONS');
+    language: text/javascript
+order: 17000

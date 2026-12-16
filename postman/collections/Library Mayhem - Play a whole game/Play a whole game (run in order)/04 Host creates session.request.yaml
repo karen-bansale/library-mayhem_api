@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/sessions"
+method: POST
+headers:
+  Authorization: Bearer {{hostToken}}
+  Content-Type: application/json
+body:
+  type: text
+  content: '{"question_set_id":{{questionSetId}}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Session created with 201', () => pm.response.to.have.status(201));
+      const data = pm.response.json();
+      pm.expect(data.status).to.eql('LOBBY');
+      pm.expect(data.code).to.match(/^[0-9]{6}$/);
+      pm.collectionVariables.set('sessionCode', String(data.code));
+    language: text/javascript
+order: 4000

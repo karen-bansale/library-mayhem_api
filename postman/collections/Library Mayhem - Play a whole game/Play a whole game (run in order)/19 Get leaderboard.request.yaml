@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/sessions/{{sessionCode}}/leaderboard?limit=10"
+method: GET
+queryParams:
+  limit: "10"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Leaderboard returns 200', () => pm.response.to.have.status(200));
+      const data = pm.response.json();
+      pm.expect(data.leaderboard.length).to.eql(2);
+      pm.expect(data.leaderboard.every((player) => player.completed)).to.eql(true);
+    language: text/javascript
+order: 19000

@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: '{"school_id":"{{hostSchoolId}}","password":"{{demoPassword}}"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Login returns 200', () => pm.response.to.have.status(200));
+      const data = pm.response.json();
+      pm.expect(data.user.role).to.eql('HOST');
+      pm.collectionVariables.set('hostToken', data.token);
+    language: text/javascript
+order: 1000
