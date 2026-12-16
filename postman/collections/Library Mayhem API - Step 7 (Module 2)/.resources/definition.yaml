@@ -1,0 +1,11 @@
+$kind: collection
+description: ""
+variables:
+  baseUrl: http://localhost:3001/api/v1
+  questionSetId: "1"
+  hostUser: 2099-00001
+  player1User: 2099-00002
+  player2User: 2099-00003
+  player1Nick: PlayerOne
+  code: ""
+  player1_id: ""

@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/sessions/{{code}}/players"
+method: POST
+headers:
+  X-Demo-User: "{{player1User}}"
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "nickname": "{{player1Nick}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 201', () => pm.response.to.have.status(201));
+      const data = pm.response.json();
+      pm.test('First join sets rejoined=false and player_id exists', () => {
+        pm.expect(data.rejoined).to.eql(false);
+        pm.expect(data.player_id).to.exist;
+      });
+      pm.collectionVariables.set('player1_id', data.player_id);
+    language: text/javascript
+order: 6000

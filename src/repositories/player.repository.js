@@ -4,6 +4,13 @@ function findSeat(sessionId, userId) {
   return Player.findOne({ where: { session_id: sessionId, user_id: userId } });
 }
 
+function findBySessionAndNickname(sessionId, nickname) {
+  return Player.findOne({
+    where: { session_id: sessionId, nickname },
+    order: [['player_id', 'ASC']],
+  });
+}
+
 function findBySession(sessionId) {
   return Player.findAll({
     where: { session_id: sessionId },
@@ -23,4 +30,4 @@ function markSeen(player) {
   return player;
 }
 
-module.exports = { findSeat, findBySession, countBySession, create, markSeen };
+module.exports = { findSeat, findBySession, findBySessionAndNickname, countBySession, create, markSeen };

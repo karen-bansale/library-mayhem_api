@@ -7,6 +7,7 @@ workspace:
 cloudResources:
   collections:
     ../postman/collections/Library Mayhem API - Week 11 (Module 1): 7619cae3-edd9-4f03-b547-ad21a8c1e17a
+    ../postman/collections/Library Mayhem API - Step 7 (Module 2): deb897b0-c922-4155-8648-b93cd0f3f376
 
 # All resources in the `postman/` folder are automatically registered in Local View.
 # Point to additional files outside the `postman/` folder to register them individually. Example:
