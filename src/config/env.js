@@ -1,7 +1,14 @@
 // Loads .env once and fails fast when a required key is missing.
 require('dotenv').config({ quiet: true });
 
-const REQUIRED = ['DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD', 'HUB_API_KEY', 'JWT_SECRET', 'CORS_ORIGINS'];
+const HAS_DATABASE_URL = Boolean(process.env.DATABASE_URL);
+const DATABASE_KEYS = ['DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD'];
+const REQUIRED = [
+  ...(HAS_DATABASE_URL ? [] : DATABASE_KEYS),
+  'HUB_API_KEY',
+  'JWT_SECRET',
+  'CORS_ORIGINS',
+];
 const missing = REQUIRED.filter((key) => !process.env[key]);
 
 if (missing.length > 0) {
@@ -20,7 +27,10 @@ module.exports = {
     expiresIn: process.env.JWT_EXPIRES_IN || '1h',
   },
   hubApiKey: process.env.HUB_API_KEY,
+  corsOrigins: process.env.CORS_ORIGINS.split(',').map((origin) => origin.trim()).filter(Boolean),
   db: {
+    url: process.env.DATABASE_URL || null,
+    ssl: String(process.env.DB_SSL).toLowerCase() === 'true',
     host: process.env.DB_HOST,
     port: Number(process.env.DB_PORT),
     name: process.env.DB_NAME,
