@@ -18,8 +18,13 @@ if (missing.length > 0) {
   );
 }
 
+const nodeEnv = process.env.NODE_ENV || 'development';
+const databaseName = process.env.DB_NAME
+  ? `${process.env.DB_NAME}${nodeEnv === 'test' ? '_test' : ''}`
+  : undefined;
+
 module.exports = {
-  nodeEnv: process.env.NODE_ENV || 'development',
+  nodeEnv,
   port: Number(process.env.PORT) || 3001,
   bcryptRounds: Number(process.env.BCRYPT_ROUNDS) || 10,
   jwt: {
@@ -33,7 +38,7 @@ module.exports = {
     ssl: String(process.env.DB_SSL).toLowerCase() === 'true',
     host: process.env.DB_HOST,
     port: Number(process.env.DB_PORT),
-    name: process.env.DB_NAME,
+    name: databaseName,
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
   },

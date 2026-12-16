@@ -90,6 +90,14 @@ In Library Mayhem, `completed` is `true` when a player's total submitted answers
 | `players` | Players who joined a session (`session_id`, `user_id`, `nickname`, `score`, `joined_at`, `finished_at`) |
 | `answers` | Submitted answers per player and question (`player_id`, `question_id`, `submitted_choice_id`, `is_correct`, `response_time_sec`, `stars_earned`, `answered_at`) |
 
+## How to run the tests
+
+Make sure your test database and environment variables are configured before running Jest.
+
+1. Run all unit and API tests:
+   npm test
+   npm run test:coverage
+
 ## Session gameplay rules
 
 - Changing a session to `RUNNING` starts question position 1 and sets `question_started_at`.
