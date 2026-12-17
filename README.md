@@ -120,3 +120,13 @@ Make sure your test database and environment variables are configured before run
 | npm run db:check | Counts the rows in every table |
 | npm run db:reset | Empties the database, rebuilds every table and reloads the seed data |
 | npm run check | Runs the same automatic check that GitHub runs after every push |
+
+## Documentation & Portfolio
+
+* [Technical Specification](docs/technical-spec.md)
+* [Data Dictionary](docs/data-dictionary.md)
+* [API Reference](docs/api-reference.md)
+* [User Guide](docs/user-guide.md)
+* [SE2 Handoff](docs/se2-handoff.md)
+* [Diagrams Folder](docs/diagrams/)
+* [Changelog](CHANGELOG.md)
